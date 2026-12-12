@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/panel.css">
     <link rel="stylesheet" href="/cover.css">
     <link rel="stylesheet" href="/vendor/plyr/plyr.css">
+    <link rel="stylesheet" href="/ui-kit.css">
 </head>
 <body data-performance="low" data-panel-scale="normal" data-panel-theme="light">
     <main class="app-shell">
@@ -20,34 +21,34 @@
                 <button class="header-icon-button search-trigger" id="openSearch" type="button" aria-label="Abrir busca" title="Buscar no painel">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.6 4.6"/></svg>
                 </button>
-                <details class="connection-menu">
-                    <summary class="connection" id="connectionStatus" aria-live="polite">
+                <div class="connection-menu" data-ui-popover>
+                    <button class="connection" id="connectionStatus" type="button" data-ui-trigger aria-live="polite">
                         <span class="connection-dot"></span>
                         <span id="connectionLabel">Conectando</span>
                         <span class="connection-mobile-label" aria-hidden="true">Painel</span>
                         <span class="connection-chevron" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></span>
-                    </summary>
-                    <div class="sync-status" data-i18n-attr="aria-label:syncStatus" aria-label="Estado das atualizações">
+                    </button>
+                    <div class="sync-status" data-ui-panel data-ui-position="css" data-i18n-attr="aria-label:syncStatus" aria-label="Estado das atualizações">
                         <p><span class="sync-label">Fonte</span><strong id="onlineStatusText">Verificando...</strong></p>
                         <p><span class="sync-label">Online</span><strong id="lastOnlineUpdate">-</strong></p>
                         <p><span class="sync-label">Alteração</span><strong id="lastOperatorChange">-</strong></p>
                         <p><span class="sync-label">Local</span><strong id="lastLocalUpdate">-</strong></p>
                     </div>
-                </details>
+                </div>
                 <div class="live-indicator" id="liveIndicator" role="status" aria-live="polite" aria-label="Conteúdo no ar">
                     <span class="live-indicator-dot" aria-hidden="true"></span>
                     <strong id="liveIndicatorLabel" data-i18n="live">VIVO</strong>
                 </div>
-                <details class="notification-menu">
-                    <summary class="header-icon-button history-trigger" aria-label="Abrir histórico de notificações" title="Histórico de notificações">
+                <div class="notification-menu" data-ui-popover>
+                    <button class="header-icon-button history-trigger" type="button" data-ui-trigger aria-label="Abrir histórico de notificações" title="Histórico de notificações">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6M12 7.5V12l3 2"/></svg>
                         <span class="history-count" id="historyCount" hidden>0</span>
-                    </summary>
-                    <div class="notification-history" aria-label="Notificações desta sessão">
+                    </button>
+                    <div class="notification-history" data-ui-panel data-ui-position="css" aria-label="Notificações desta sessão">
                         <div class="notification-history-heading"><strong>Histórico</strong><span>Desde que o servidor iniciou</span></div>
                         <div class="notification-history-list" id="notificationHistoryList"><p class="notification-history-empty">Nenhuma notificação nesta sessão.</p></div>
                     </div>
-                </details>
+                </div>
                 <button class="header-icon-button theme-trigger" id="themeToggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema">
                     <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.6 8.6 0 1 0 20.2 15.2Z"/></svg>
                     <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
@@ -1039,6 +1040,7 @@
     <script src="/i18n.js"></script>
     <script src="/cover-renderer.js"></script>
     <script src="/motion.js"></script>
+    <script src="/ui-kit.js"></script>
     <script src="/panel.js"></script>
     <script src="/media-panel.js"></script>
 </body>

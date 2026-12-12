@@ -63,3 +63,36 @@ de JW.org, WOL ou JW CDN pertencem aos respectivos titulares. Mídia importada
 pelo usuário é responsabilidade do operador. Este projeto não é afiliado,
 endossado ou distribuído pela Watch Tower Bible and Tract Society. A MIT não
 concede direitos sobre conteúdo JW ou marcas de terceiros.
+
+## Astryx Design System
+
+Path: `src/web/ui-kit.js` e `src/web/ui-kit.css`. Primitivas de popover e menu
+adaptadas para JavaScript puro a partir do comportamento e dos valores de
+movimento (molas, escalas e raios) do Astryx, da Meta Platforms, distribuído
+sob MIT. O código React não é copiado: o kit usa as cores e o tema deste
+projeto. O aviso de licença do Astryx segue abaixo, como exigido.
+Upstream: https://github.com/meta/astryx e https://astryx.atmeta.com/
+
+```text
+MIT License
+
+Copyright (c) 2026 Meta Platforms, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

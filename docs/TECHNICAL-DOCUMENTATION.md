@@ -359,6 +359,10 @@ O runtime nao acessa, copia ou exige Watchtower Library nem arquivos locais prop
 
 `Start-Panel.ps1` contém apenas o bootstrap (caminhos e configuração) e o laço principal; todas as funções vivem nos módulos acima. Para testar uma função isolada, use `tests/import-server-functions.ps1`.
 
+## Interface
+
+`src/web/ui-kit.css` e `ui-kit.js` reúnem tokens e primitivas (popover, menu) adaptadas do Astryx; plano e mapa em `docs/ASTRYX-ADOPTION.md`.
+
 ## Linha do tempo e cânticos
 
 - O relógio de um cântico pertence ao vídeo que está **tocando no overlay**: só anda quando o overlay informa `playing`, congela em pausa/carregando e acompanha seeks.

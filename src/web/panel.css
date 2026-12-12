@@ -272,8 +272,8 @@ body[data-panel-theme="dark"] .resource-show {
 }
 
 /* Session feedback, compact preview and QR-in-part controls. */
-.connection-menu summary,
-.notification-menu summary {
+.connection-menu :is(summary, [data-ui-trigger]),
+.notification-menu :is(summary, [data-ui-trigger]) {
     cursor: pointer;
 }
 
@@ -282,7 +282,7 @@ body[data-panel-theme="dark"] .resource-show {
     z-index: 11;
 }
 
-.notification-menu > summary {
+.notification-menu > :is(summary, [data-ui-trigger]) {
     position: relative;
     list-style: none;
 }
@@ -2257,7 +2257,7 @@ body[data-panel-scale="large"] .app-shell {
     z-index: 10;
 }
 
-.connection-menu summary {
+.connection-menu :is(summary, [data-ui-trigger]) {
     list-style: none;
 }
 

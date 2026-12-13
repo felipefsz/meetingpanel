@@ -223,14 +223,72 @@
         }
     }
 
+    // ---- switch ---------------------------------------------------------------------------------
+    // Progressive enhancement: a true/false <select> keeps working for all existing code (value,
+    // change events, disabled) and is shown as an Astryx-style switch.
+    const nativeSelectValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+
+    function enhanceSwitch(select) {
+        if (select._uiSwitch || select.multiple || select.hasAttribute("data-ui-native")) return;
+        if ([...select.options].map((option) => option.value).sort().join() !== "false,true") return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ui-switch";
+        button.setAttribute("role", "switch");
+        button.innerHTML = '<span class="ui-switch-thumb"></span>';
+        select.before(button);
+        select.classList.add("ui-switch-source");
+        select.tabIndex = -1;
+        select.setAttribute("aria-hidden", "true");
+        const sync = () => {
+            button.setAttribute("aria-checked", String(nativeSelectValue.get.call(select) === "true"));
+            button.disabled = select.disabled;
+        };
+        // Code that assigns select.value (rendering settings) keeps the switch in step.
+        Object.defineProperty(select, "value", {
+            configurable: true,
+            get() { return nativeSelectValue.get.call(this); },
+            set(next) { nativeSelectValue.set.call(this, next); sync(); }
+        });
+        button.addEventListener("click", () => {
+            nativeSelectValue.set.call(select, nativeSelectValue.get.call(select) === "true" ? "false" : "true");
+            sync();
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        new MutationObserver(sync).observe(select, { attributes: true, attributeFilter: ["disabled"] });
+        const caption = select.closest("label")?.querySelector(":scope > span");
+        if (caption) {
+            if (!caption.id) caption.id = `ui-switch-label-${++uid}`;
+            button.setAttribute("aria-labelledby", caption.id);
+        }
+        select._uiSwitch = button;
+        sync();
+    }
+
     function init(root = document) {
+        for (const select of root.querySelectorAll("select")) enhanceSwitch(select);
         for (const element of root.querySelectorAll("[data-ui-popover], [data-ui-menu]")) {
             if (element._uiPopover) continue;
             element._uiPopover = new Popover(element, { menu: element.hasAttribute("data-ui-menu") });
         }
     }
 
-    window.UIKit = { spring, motionAllowed, Popover, init };
+    // Alert dialogs (Astryx AlertDialog): fade and settle from 1.2x on a critically damped spring;
+    // dismissal is a plain fade so it never competes with the action that closed it.
+    function alertIn(target) {
+        if (!target?.animate || !motionAllowed()) return null;
+        const { easing, duration } = spring("alert");
+        return target.animate([{ opacity: 0, transform: "scale(1.2)" }, { opacity: 1, transform: "scale(1)" }], { duration, easing });
+    }
+
+    // Toasts rise into place with the "settle" spring.
+    function toastIn(target) {
+        if (!target?.animate || !motionAllowed()) return null;
+        const { easing, duration } = spring("settle");
+        return target.animate([{ opacity: 0, transform: "translateY(14px) scale(.97)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration, easing });
+    }
+
+    window.UIKit = { spring, motionAllowed, Popover, init, alertIn, toastIn };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => init());
     else init();
 })();

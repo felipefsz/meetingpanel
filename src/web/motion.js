@@ -147,8 +147,10 @@
                 delay: scaledDuration(options.delay ?? 0),
                 easing: options.easing || POLICY.easing
             };
+            // Motion names the easing option `ease`; passing only `easing` silently fell back to its
+            // default ease-out for every animation. WAAPI (fallback) keeps using `easing`.
             const animation = canAnimate()
-                ? motion.animate(target, motionKeyframes(keyframes), timing)
+                ? motion.animate(target, motionKeyframes(keyframes), { ...timing, ease: timing.easing })
                 : target.animate(motionKeyframes(keyframes), { ...timing, duration: timing.duration * 1000, delay: timing.delay * 1000 });
             track(target, animation);
             return true;
@@ -185,6 +187,11 @@
         const content = dialogContent(dialog);
         cancel(content);
         clearVisualState(content);
+        if (dialog.dataset.uiRole === "alert" && window.UIKit && canAnimate()) {
+            // Alert dialogs (confirmations) use the Astryx alert spring instead of growing from the trigger.
+            const spring = window.UIKit.spring("alert");
+            return animate(content, { opacity: [0, 1], transform: ["scale(1.2)", "scale(1)"] }, { duration: spring.duration / 1000, easing: spring.easing });
+        }
         const start = source?.isConnected && !dialog.contains(source) ? source.getBoundingClientRect() : null;
         const end = content?.getBoundingClientRect();
         const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
@@ -199,6 +206,7 @@
     }
 
     function closeDialog(dialog) {
+        if (dialog.dataset.uiRole === "alert") return animateExit(dialogContent(dialog), { opacity: [1, 0] }, POLICY.dialogExit);
         return animateExit(dialogContent(dialog), {
             opacity: [1, 0],
             transform: ["translate(0, 0) scale(1)", dialogOrigins.get(dialog) || "translateY(3px)"]

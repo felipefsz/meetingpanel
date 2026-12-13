@@ -13,6 +13,10 @@ do projeto. A atribuição de licença está em `THIRD-PARTY-NOTICES.md`.
 | Popover que cresce a partir do gatilho, posicionado com inversão e limite de tela | `UIKit.Popover` | `Popover`, `menu-grow-cases` |
 | Menu com setas, Home/End, digitação, Esc, Tab, itens `menuitem`/`menuitemcheckbox` e feedback de pressão | `UIKit.Menu` (`data-ui-menu`) | `DropdownMenu`, `menu-press-cases` |
 | Menus do cabeçalho (status da conexão, histórico) migrados de `<details>` | `panel.html` | `Popover` |
+| **Etapa 2** — Toast: ícone por tom, mensagem, fechar, contagem regressiva, pausa ao passar o mouse, entrada com a mola `settle`, `role=alert` nos erros | `panel.js` (`notify`), `ui-kit.css` | `Toast` |
+| **Etapa 2** — Confirmações como `alertdialog`: surgem de 1,2x com a mola do alerta e saem só com fade | `motion.js`, `panel.html` | `AlertDialog`, `alert-dialog-cases` |
+| **Etapa 2** — Feedback de pressão (`scale`) em todos os botões, somado ao `transform` que o elemento já tenha | `ui-kit.css` | `menu-press-cases` |
+| **Etapa 2** — Selects "Ativado/Desativado" exibidos como interruptores, sem mudar a lógica (o `select` continua sendo a fonte da verdade) | `UIKit` (`enhanceSwitch`) | `Switch` |
 
 Uso: `<div data-ui-menu><button data-ui-trigger>…</button><div data-ui-panel hidden>…itens com role="menuitem"…</div></div>`.
 Respeita `data-motion="off"` e a preferência do sistema (somente no painel; o overlay segue o nível escolhido pelo operador).
@@ -21,11 +25,11 @@ Respeita `data-motion="off"` e a preferência do sistema (somente no painel; o o
 
 | Componente Astryx | Onde cabe no painel | Etapa |
 |---|---|---|
-| `AlertDialog` (alert-dialog-cases) | confirmações (excluir mídia, reiniciar linha do tempo, restaurar oficial) | 2 |
+| `AlertDialog` (alert-dialog-cases) | confirmações (excluir mídia, reiniciar linha do tempo, restaurar oficial) | 2 (movimento feito) |
 | `Dialog`, `Drawer`, `BottomSheet` | os 11 `<dialog>` (animação de entrada/saída, foco) | 2 |
-| `Toast` | `notify` e o aviso de download de mídias | 2 |
+| `Toast` | `notify` (feito) e o aviso de download de mídias | 2 |
 | `Button`, `IconButton`, `ToggleButton`, `ButtonGroup`, `SegmentedControl` | feedback de pressão em todos os botões; seletor Meio/Fim/Auto | 2 |
-| `TextInput`, `NumberInput`, `Field`, `FieldStatus`, `InputGroup`, `Switch` | formulários de Configurações; os selects "Ativado/Desativado" viram interruptores | 2 |
+| `TextInput`, `NumberInput`, `Field`, `FieldStatus`, `InputGroup`, `Switch` | formulários de Configurações; interruptores (feito); campos e validação (pendente) | 2 |
 | `Tooltip`, `InfoTip`, `Kbd` | dicas dos ícones e atalhos | 2 |
 | `DateInput`, `Calendar` | modo "data" do seletor de semana | 3 |
 | `Reorderable` (list-reorder-cases) | ordem das partes e das mídias | 3 |
@@ -37,3 +41,7 @@ Respeita `data-motion="off"` e a preferência do sistema (somente no painel; o o
 | `OverflowList`, `ScrollableArea` | linha do tempo com blocos cortados | 3 |
 
 O arquivo da biblioteca no Figma da comunidade não é acessível daqui; a referência são o site, o sandbox e o repositório.
+
+## Correção de base feita na etapa 2
+
+`motion.js` passava `easing` ao Motion, que espera `ease`: todas as animações do painel usavam o `ease-out` padrão em vez da curva desenhada. Agora a curva (e as molas do kit) são aplicadas.

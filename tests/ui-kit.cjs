@@ -94,6 +94,79 @@ const base = process.env.PANEL_TEST_URL || "http://127.0.0.1:9387";
     assert.equal(await panel.evaluate((element) => element.getAnimations().length), 0, "no animation with reduced motion");
     await page.keyboard.press("Escape");
 
+    // 6. Toast anatomy: icon, message, dismiss, status role; closes on demand.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.evaluate(() => { document.querySelector("#toastRegion").replaceChildren(); notify("Mensagem de teste", "info"); notify("Falha de teste", "error"); });
+    const toasts = page.locator("#toastRegion .toast");
+    assert.equal(await toasts.count(), 2);
+    assert.equal(await toasts.nth(0).getAttribute("role"), "status");
+    assert.equal(await toasts.nth(1).getAttribute("role"), "alert", "errors are announced assertively");
+    assert.equal((await toasts.nth(0).locator(".toast-message").textContent()).trim(), "Mensagem de teste");
+    assert.ok(await toasts.nth(0).locator(".toast-icon svg").count(), "tone icon");
+    await toasts.nth(0).locator(".toast-close").click();
+    await page.waitForFunction(() => document.querySelectorAll("#toastRegion .toast").length === 1);
+
+    // 7. Alert dialog: alertdialog role, Astryx alert spring, Escape closes.
+    await page.evaluate(() => showDialog(elements.confirmDialog));
+    assert.equal(await page.locator("#confirmDialog").getAttribute("role"), "alertdialog");
+    const alertMotion = await page.evaluate(() => {
+      const animations = document.querySelector("#confirmDialog > *").getAnimations();
+      return {
+        count: animations.length,
+        duration: animations[0]?.effect.getTiming().duration,
+        spring: window.UIKit.spring("alert").duration,
+        frames: JSON.stringify(animations.flatMap((animation) => animation.effect.getKeyframes().map((frame) => frame.transform || "")))
+      };
+    });
+    assert.ok(alertMotion.count >= 1, "alert dialog animates");
+    assert.ok(Math.abs(alertMotion.duration - alertMotion.spring) <= 2, `alert uses the alert spring duration (${alertMotion.duration} vs ${alertMotion.spring})`);
+    assert.match(alertMotion.frames, /scale\(1\.2\)/, "alert settles from 1.2x");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("#confirmDialog").open);
+
+    // 8. Press feedback composes with an element's own transform instead of replacing it.
+    const pressed = await page.evaluate(async () => {
+      const button = document.createElement("button");
+      button.className = "button";
+      button.textContent = "pressed";
+      button.style.cssText = "position:fixed;left:200px;top:200px;transform:translateX(10px)";
+      document.body.append(button);
+      return button.id = "pressProbe";
+    });
+    const probe = page.locator("#pressProbe");
+    const box = await probe.boundingBox();
+    await page.mouse.move(box.x + 5, box.y + 5);
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    const state = await probe.evaluate((element) => ({ scale: getComputedStyle(element).scale, transform: getComputedStyle(element).transform }));
+    await page.mouse.up();
+    assert.equal(state.scale, "0.975", "pressed button scales down");
+    assert.notEqual(state.transform, "none", "existing transform is kept");
+
+    // 9. true/false selects are shown as switches but stay the source of truth.
+    const switchState = await page.evaluate(() => {
+      const select = document.querySelector("#timelineAutoStartOnHide");
+      const toggle = select.previousElementSibling;
+      const seen = [];
+      select.addEventListener("change", () => seen.push(select.value));
+      const before = { role: toggle.getAttribute("role"), checked: toggle.getAttribute("aria-checked"), value: select.value, label: toggle.getAttribute("aria-labelledby") };
+      toggle.click();
+      const afterClick = { checked: toggle.getAttribute("aria-checked"), value: select.value };
+      select.value = "true";
+      const afterAssign = toggle.getAttribute("aria-checked");
+      select.disabled = true;
+      const disabled = toggle.disabled;
+      select.disabled = false;
+      return { before, afterClick, afterAssign, disabled, seen, hasLabel: Boolean(document.getElementById(before.label)) };
+    });
+    assert.equal(switchState.before.role, "switch");
+    assert.equal(switchState.before.checked, String(switchState.before.value === "true"));
+    assert.notEqual(switchState.afterClick.value, switchState.before.value, "click flips the select");
+    assert.equal(switchState.afterClick.checked, String(switchState.afterClick.value === "true"));
+    assert.equal(switchState.seen.length, 1, "a change event reaches existing handlers");
+    assert.equal(switchState.afterAssign, "true", "programmatic value assignment updates the switch");
+    assert.ok(switchState.hasLabel, "switch is named by its label");
+
     assert.deepEqual(errors, [], `page errors: ${errors.join("; ")}`);
     console.log("UI kit checks passed.");
   }

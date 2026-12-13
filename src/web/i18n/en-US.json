@@ -356,6 +356,7 @@
     "timelineNotStarted": "Not started",
     "timelineStart": "Start timeline",
     "timelineReset": "Reset",
+    "toastClose": "Dismiss",
     "jwLibraryOptionalOff": "JW Library is not used (turned off). The panel uses the official online sources.",
     "timelineShowNextPart": "Show next part",
     "timelineHidePart": "Hide part",

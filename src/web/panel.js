@@ -843,6 +843,13 @@ function dismissToast(toast) {
     }, reduced ? 0 : Math.round((window.PanelMotion?.policy?.quick || 0.15) * 1000));
 }
 
+const TOAST_ICONS = {
+    info: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4.5M10 6.6v.1"/></svg>',
+    success: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="m6.8 10.2 2.2 2.2 4.2-4.6"/></svg>',
+    warning: '<svg viewBox="0 0 20 20"><path d="M10 3.2 17.4 16H2.6L10 3.2ZM10 8v3.6M10 13.6v.1"/></svg>',
+    error: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.6M10 13.4v.1"/></svg>'
+};
+
 function notify(message, tone = "info") {
     const originalMessage = String(message?.message || message);
     const messageCode = message?.code || inferErrorCode(originalMessage, tone);
@@ -853,9 +860,38 @@ function notify(message, tone = "info") {
     while (elements.toastRegion.children.length >= 5) elements.toastRegion.firstElementChild?.remove();
     const toast = document.createElement("div");
     toast.className = `toast toast-${tone}`;
-    toast.textContent = displayMessage;
+    toast.setAttribute("role", tone === "error" ? "alert" : "status");
+    const icon = document.createElement("span");
+    icon.className = "toast-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = TOAST_ICONS[tone] || TOAST_ICONS.info;
+    const text = document.createElement("span");
+    text.className = "toast-message";
+    text.textContent = displayMessage;
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", uiText("toastClose", "Fechar"));
+    close.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
+    close.addEventListener("click", () => dismissToast(toast));
+    toast.append(icon, text, close);
     elements.toastRegion.append(toast);
-    toastTimers.set(toast, window.setTimeout(() => dismissToast(toast), 3600));
+    window.UIKit?.toastIn(toast);
+    const armToast = (duration) => {
+        window.clearTimeout(toastTimers.get(toast));
+        toast.style.setProperty("--toast-duration", `${duration}ms`);
+        toast.classList.remove("is-timing");
+        void toast.offsetWidth;
+        toast.classList.add("is-timing");
+        toastTimers.set(toast, window.setTimeout(() => dismissToast(toast), duration));
+    };
+    // Hovering or focusing a toast pauses its timer so it can be read.
+    const pauseToast = () => { window.clearTimeout(toastTimers.get(toast)); toast.classList.remove("is-timing"); };
+    toast.addEventListener("pointerenter", pauseToast);
+    toast.addEventListener("focusin", pauseToast);
+    toast.addEventListener("pointerleave", () => armToast(1800));
+    toast.addEventListener("focusout", () => armToast(1800));
+    armToast(3600);
     recordNotification({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         timestamp: new Date().toISOString(),

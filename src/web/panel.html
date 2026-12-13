@@ -692,7 +692,7 @@
         </form>
     </dialog>
 
-    <dialog class="modal confirm-modal" id="confirmDialog">
+    <dialog class="modal confirm-modal" id="confirmDialog" role="alertdialog" data-ui-role="alert">
         <form method="dialog" id="confirmForm">
             <p class="eyebrow">Confirmação</p>
             <h2 id="confirmTitle">Apagar esta parte?</h2>
@@ -995,7 +995,7 @@
             <footer class="modal-actions"><button type="button" class="button button-secondary" id="mediaOverviewRefresh" data-i18n="verifyFiles">Verificar arquivos</button><button type="button" class="button button-modal-save" id="mediaOverviewSelectDelete" data-i18n="activateDeletion">Ativar exclusão</button><button type="button" class="button button-modal-cancel" id="mediaOverviewDeleteCancel" hidden>Cancelar seleção</button><button type="button" class="button button-modal-cancel" id="mediaOverviewCancel" data-i18n="back">Voltar</button><button type="submit" class="button button-modal-danger" id="mediaOverviewDelete" hidden>Excluir selecionadas</button></footer>
         </form>
     </dialog>
-    <dialog id="mediaDeleteConfirm" class="modal confirm-modal">
+    <dialog id="mediaDeleteConfirm" class="modal confirm-modal" role="alertdialog" data-ui-role="alert">
         <form id="mediaDeleteConfirmForm" class="program-form">
             <header class="modal-heading"><div><p class="eyebrow">Mídia</p><h2>Confirmar exclusão</h2></div><button type="button" class="icon-button" id="mediaDeleteConfirmClose" aria-label="Fechar confirmação">×</button></header>
             <p class="control-help" id="mediaDeleteConfirmSummary">Tem certeza que deseja excluir as mídias selecionadas?</p>
